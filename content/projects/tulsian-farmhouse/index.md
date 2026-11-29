@@ -7,7 +7,7 @@ excerpt: We designed this double-height living room for both gatherings and
 category: Interior
 location: SILENT ZONE,DUMAS
 map_city: Surat
-year: 2024
+year: 2023
 status: Completed
 area: 7000SQFT
 role: "INTERIOR DESIGNER "
@@ -67,7 +67,22 @@ story:
     date: "2023"
     image: /uploads/tulsian-villa/tulsian-villa/tulsian-farm/IMG_6017.JPG
 progress:
-  - date: 13NOV 2023
+  - date: 12NOV 2023
+    title: BEHIND THE SCENE
+    image: /uploads/tulsian-villa/tulsian-villa/tulsian-farm/IMG_5669.JPG
+  - date: 15NOV 2023
+    title: BEHIND THE SCENE
+    image: /uploads/tulsian-villa/tulsian-villa/tulsian-farm/IMG_5977.JPG
+  - date: 18NOV 2023
+    title: BEHIND THE SCENE
+    image: /uploads/tulsian-villa/tulsian-villa/tulsian-farm/IMG_5962.JPG
+  - date: 20NOV 2023
+    title: BEHIND THE SCENE
+    image: /uploads/tulsian-villa/tulsian-villa/tulsian-farm/IMG_5980.JPG
+  - date: 22NOV 2023
+    title: BEHIND THE SCENE
+    image: /uploads/tulsian-villa/tulsian-villa/tulsian-farm/IMG_6017.JPG
+  - date: 25 NOV 2023
     title: BEHIND THE SCENE
     text: >-
       The Craft Behind the Design
@@ -75,21 +90,6 @@ progress:
 
       Fabricating the chandelier meant aligning slender metal rods and setting each globe at a precise height to give the double-height room a rhythm.
     image: /uploads/tulsian-villa/tulsian-villa/tulsian-farm/IMG_6008.JPG
-  - date: 12NOV 2023
-    title: BEHIND THE SCENE
-    image: /uploads/tulsian-villa/tulsian-villa/tulsian-farm/IMG_5669.JPG
-  - date: 10NOV 2023
-    title: BEHIND THE SCENE
-    image: /uploads/tulsian-villa/tulsian-villa/tulsian-farm/IMG_5977.JPG
-  - date: 8NOV 2023
-    title: BEHIND THE SCENE
-    image: /uploads/tulsian-villa/tulsian-villa/tulsian-farm/IMG_5962.JPG
-  - date: 5NOV 2023
-    title: BEHIND THE SCENE
-    image: /uploads/tulsian-villa/tulsian-villa/tulsian-farm/IMG_5980.JPG
-  - date: 1 NOV
-    title: BEHIND THE SCENE
-    image: /uploads/tulsian-villa/tulsian-villa/tulsian-farm/IMG_6017.JPG
 climate:
   screen_name: Jaali screen
   screen_cut: 78
