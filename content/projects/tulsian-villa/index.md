@@ -88,8 +88,9 @@ compare:
   title: See the difference
   before_label: Before
   after_label: After
-  before: /uploads/tulsian-villa/before.jpeg
-  after: /uploads/tulsian-villa/after.jpeg
+  before: /uploads/tulsian-villa/tulsian-villa/Sunlit Timber-Truss Interior in
+    Graphite.png
+  after: /uploads/tulsian-villa/tulsian-villa/IMG_6018.PNG
 progress: []
 climate:
   screen_name: Jaali screen
