@@ -72,7 +72,7 @@ images:
     description: Rounded timber arms and splayed legs frame deep ivory cushions,
       giving these lounge chairs a relaxed profile beneath the mural.
   - image: /uploads/tulsian-villa/tulsian-villa/IMG_6007.PNG
-    caption: The height
+    caption: "The double height "
     description: Staggered pendants emphasise the double-height void, drawing the
       eye from the low seating up to the mezzanine and upper glazing.
   - image: /uploads/tulsian-villa/tulsian-villa/IMG_6008.PNG
@@ -81,7 +81,7 @@ images:
     caption: "partition "
 featured: true
 hidden: false
-cover_mobile: /uploads/tulsian-villa/763C2628-3A94-42E6-BB22-C0ECE726F56C.png
+cover_mobile: /uploads/tulsian-villa/tulsian-villa/IMG_6008.PNG
 cover_zoom: true
 gallery_aspect: ""
 compare:
