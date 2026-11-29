@@ -11,7 +11,7 @@ area: 10,350 sq ft
 role: Architecture | Interior
 cover: /uploads/vrindavan-bungalow/vrindavan-cover-2k.jpg
 images:
-  - image: /uploads/vrindavan-bungalow/vrindavan-corner.jpg
+  - image: /uploads/vrindavan-bungalow/IMG_6365.PNG
     group: Final design
     caption: Corner view
     description: The final design from the street corner — layered curved balconies,
@@ -46,32 +46,32 @@ images:
         position: 62,84
         note: Champa and palm planting shade the lower levels and cool the air around
           the house.
-  - image: /uploads/vrindavan-bungalow/vrindavan-front.jpg
+  - image: /uploads/vrindavan-bungalow/IMG_6364.PNG
     caption: Front elevation
     description: Stacked curved balconies and deep overhangs shade the glass, with
       planting at every level and a sculpted podium below.
-  - image: /uploads/vrindavan-bungalow/vrindavan-side.jpg
+  - image: /uploads/vrindavan-bungalow/IMG_6366.PNG
     caption: Side elevation
     description: The jaali and creeper band, the extended roof slab over the glazed
       skylight, and the arched entrance with a timber-slat gate.
-  - image: /uploads/vrindavan-bungalow/vrindavan-detail-entrance.jpg
-    caption: Entrance arch and podium
+  - image: /uploads/vrindavan-bungalow/IMG_6367.PNG
+    caption: Railing design.
     description: The sculpted podium wall rises from the street in soft curves, with
       the arched entrance, a timber-slat gate and planting along the base.
-  - image: /uploads/vrindavan-bungalow/vrindavan-option1-green.jpg
+  - image: /uploads/vrindavan-bungalow/IMG_6368.PNG
     group: Alternative, Option 1
-    caption: Option 1, green jaali façade
+    caption: Option 1, green jaali facade
     description: Option 1 — a hexagonal jaali wrapped in creepers, a green thermal
       buffer on the west face.
   - image: /uploads/vrindavan-bungalow/vrindavan-option1-warm.jpg
     caption: Option 1, warm colour scheme
     description: The same Option 1 design in a warm earthy finish, with the green
       jaali and wave screens against the podium wall.
-  - image: /uploads/vrindavan-bungalow/vrindavan-option1-front.jpg
+  - image: /uploads/vrindavan-bungalow/IMG_6364.PNG
     caption: Option 1, front elevation
     description: Option 1 from the front — a hexagonal jaali with creepers on the
       west side and curved balconies with planters on the right.
-  - image: /uploads/vrindavan-bungalow/vrindavan-detail-hex-front.jpg
+  - image: /uploads/vrindavan-bungalow/IMG_6378.PNG
     caption: Option 1, creeper-wrapped jaali
     description: A close view of the hexagonal jaali with creepers climbing across
       it, shading the rooms behind and cooling the air.
