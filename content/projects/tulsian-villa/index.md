@@ -18,20 +18,7 @@ images:
     description: "Exposed timber trusses draw the eye along the vaulted ceiling of
       this sunlit lounge. Dappled light falls across the herringbone floor,
       echoing the leaf patterns in the upholstery. "
-    hotspots:
-      - position: 34.6,48.8
-        label: TIMBER TRUSSES
-        note: Exposed timber trusses frame the vaulted ceiling, their honeyed grain
-          lending warmth to the lounge.
-      - note: Warm timber flooring laid in a herringbone pattern catches dappled
-          sunlight, highlighting its natural grain.
-        label: Herringbone floor
-      - label: Sofa
-        note: Botanical upholstery echoes the surrounding greenery, while deep green
-          cushions complement the sofa’s timber frame.
-      - label: Wine bar
-        note: A dark stone counter, brass latticework and quilted stools define the
-          lounge’s intimate bar area.
+    hotspots: []
   - image: /uploads/tulsian-villa/tulsian-villa/IMG_6017.PNG
     caption: Supreme Lounge.
     description: Beneath exposed timber trusses, botanical upholstery echoes the
@@ -60,13 +47,13 @@ images:
       panels.
     caption: The Double height Mural.
     hotspots:
+      - note: Staggered timber jaali panels frame the mural, their regular grid adding
+          depth and texture alongside the painting’s flowing botanical forms.
+        label: jaali
       - position: 67.4,45
         note: A towering stylised tree, vivid blooms, birds and an elephant animate the
           double-height mural, framed by staggered timber lattice panels.
         label: The Mural
-      - note: Staggered timber jaali panels frame the mural, their regular grid adding
-          depth and texture alongside the painting’s flowing botanical forms.
-        label: jaali
   - image: /uploads/tulsian-villa/tulsian-villa/IMG_6009.PNG
     caption: lounge chair
     description: Rounded timber arms and splayed legs frame deep ivory cushions,
