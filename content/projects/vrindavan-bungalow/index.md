@@ -184,6 +184,7 @@ compare:
   after: /uploads/vrindavan-bungalow/vrindavan-corner.jpg
   before_label: Without screens
   after_label: With screens
+story_intro: From the first option to the final screens — how the facade took shape.
 story:
   - title: Planning the floors
     date: September 2025

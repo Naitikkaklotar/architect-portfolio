@@ -236,6 +236,7 @@ function mapProject(data, slug, content = "") {
     compare: normalizeCompare(data.compare),
     highlights: normalizeHighlights(data.highlights),
     story: normalizeSteps(data.story),
+    storyIntro: data.story_intro ? String(data.story_intro) : "",
     progress: normalizeSteps(data.progress),
     video: data.video ?? null,
     climate: normalizeClimate(data.climate),

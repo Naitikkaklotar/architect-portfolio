@@ -293,6 +293,12 @@ collections:
           - { label: Before label, name: before_label, widget: string, required: false, default: "Before" }
           - { label: After label, name: after_label, widget: string, required: false, default: "After" }
 
+      - label: "Extra: Design story intro"
+        name: story_intro
+        widget: string
+        required: false
+        hint: "Short line under the Design story heading. Example: From the first sketch to the finished room."
+
       - label: "Extra: Design story"
         name: story
         widget: list

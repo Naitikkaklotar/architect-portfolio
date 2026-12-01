@@ -199,7 +199,10 @@ export default async function ProjectPage({ params }) {
       <DesignStory
         steps={project.story}
         title={project.title}
-        intro="From the first option to the final screens — how the facade took shape."
+        intro={
+          project.storyIntro ||
+          "From the first idea to the finished space — how the design took shape."
+        }
       />
 
       <div id="design" className="site-container py-12 md:py-16 lg:py-20 scroll-mt-24">
