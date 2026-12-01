@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Reveal from "./Reveal";
 import RevealText from "./RevealText";
 import { responsiveSrcSet } from "@/lib/responsiveImage";
@@ -8,10 +9,11 @@ import { responsiveSrcSet } from "@/lib/responsiveImage";
 const ZOOM_STEPS = [1, 1.6, 2.4, 3.4];
 
 /** Full-screen plan viewer: zoom buttons + native scroll/drag to pan. */
-function PlanViewer({ plans, index, onClose, onChange, title }) {
+function PlanViewer({ plans, index, onClose, onChange, title, room }) {
   // Start zoomed in on phones, where a wide plan would otherwise be tiny.
   const startZoom = () => (typeof window !== "undefined" && window.innerWidth < 640 ? 2 : 0);
-  const [zoomIndex, setZoomIndex] = useState(startZoom);
+  const [zoomIndex, setZoomIndex] = useState(room?.x != null ? 2 : startZoom);
+  const [showPhoto, setShowPhoto] = useState(Boolean(room?.image));
   const closeRef = useRef(null);
   const scrollRef = useRef(null);
   const plan = plans[index];
@@ -34,6 +36,28 @@ function PlanViewer({ plans, index, onClose, onChange, title }) {
       window.removeEventListener("keydown", onKey);
     };
   }, [index, plans.length, onClose, onChange]);
+
+  useEffect(() => {
+    setShowPhoto(Boolean(room?.image));
+    if (room?.x != null) setZoomIndex(2);
+  }, [room]);
+
+  useEffect(() => {
+    if (!room || room.x == null || showPhoto) return undefined;
+    const el = scrollRef.current;
+    const img = el?.querySelector("img");
+    if (!el || !img) return undefined;
+    function center() {
+      el.scrollLeft = Math.max(0, (room.x / 100) * img.offsetWidth - el.clientWidth / 2);
+      el.scrollTop = Math.max(0, (room.y / 100) * img.offsetHeight - el.clientHeight / 2);
+    }
+    function centerSoon() {
+      requestAnimationFrame(() => requestAnimationFrame(center));
+    }
+    if (img.complete) centerSoon();
+    else img.addEventListener("load", centerSoon, { once: true });
+    return () => img.removeEventListener("load", centerSoon);
+  }, [room, zoom, index, showPhoto]);
 
   // Click-and-drag to pan when zoomed (mouse). Touch uses native scrolling.
   const drag = useRef(null);
@@ -61,15 +85,17 @@ function PlanViewer({ plans, index, onClose, onChange, title }) {
   const btn =
     "flex h-10 min-w-10 items-center justify-center border border-white/30 px-3 text-sm text-white transition disabled:opacity-30 [@media(hover:hover)]:hover:bg-white/10";
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex flex-col bg-black/95"
+      className="fixed inset-0 z-[120] flex flex-col bg-black"
       role="dialog"
       aria-modal="true"
       aria-label={`${title} — ${plan.title}`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-white">
-        <p className="min-w-0 flex-1 truncate text-xs uppercase tracking-[0.14em]">{plan.title}</p>
+      <div className="flex flex-col gap-2 px-4 py-3 text-white sm:flex-row sm:items-center sm:justify-between">
+        <p className="min-w-0 text-xs uppercase tracking-[0.14em]">
+          {room ? `${room.name}${room.size ? ` · ${room.size}` : ""}` : plan.title}
+        </p>
         <div className="flex items-center gap-2">
           <button type="button" className={btn} onClick={() => go((index - 1 + plans.length) % plans.length)} aria-label="Previous floor">
             ‹
@@ -77,6 +103,11 @@ function PlanViewer({ plans, index, onClose, onChange, title }) {
           <button type="button" className={btn} onClick={() => go((index + 1) % plans.length)} aria-label="Next floor">
             ›
           </button>
+          {room?.image ? (
+            <button type="button" className={btn} onClick={() => setShowPhoto((v) => !v)}>
+              {showPhoto ? "Plan" : "Photo"}
+            </button>
+          ) : null}
           <button
             type="button"
             className={btn}
@@ -101,27 +132,44 @@ function PlanViewer({ plans, index, onClose, onChange, title }) {
         </div>
       </div>
 
-      <div
-        ref={scrollRef}
-        className={`min-h-0 flex-1 overflow-auto bg-white ${zoom > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={plan.src}
-          alt={`${title} — ${plan.title}`}
-          className="mx-auto block h-auto max-w-none select-none"
-          style={{ width: `${zoom * 100}%` }}
-          draggable={false}
-        />
-      </div>
+      {showPhoto && room?.image ? (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-auto bg-black px-4 py-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={room.image}
+            alt={room.caption || room.name}
+            className="max-h-[70vh] w-auto max-w-full"
+          />
+          {room.caption ? (
+            <p className="max-w-xl text-center text-sm leading-relaxed text-white/80">{room.caption}</p>
+          ) : null}
+        </div>
+      ) : (
+        <div
+          ref={scrollRef}
+          className={`min-h-0 flex-1 overflow-auto bg-white ${zoom > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={plan.src}
+            alt={`${title} — ${plan.title}`}
+            className="mx-auto block h-auto max-w-none select-none"
+            style={{ width: `${zoom * 100}%` }}
+            draggable={false}
+          />
+        </div>
+      )}
       <p className="px-4 py-2 text-center text-[11px] tracking-[0.08em] text-white/60">
-        Use + and − to zoom, then drag or scroll to move around. On a phone, turning it sideways gives a bigger view.
+        {room
+          ? "This opens the room on the drawing. Photo shows the matching picture when there is one."
+          : "Use + and − to zoom, then drag or scroll to move around. On a phone, turning it sideways gives a bigger view."}
       </p>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -132,6 +180,7 @@ function PlanViewer({ plans, index, onClose, onChange, title }) {
 export default function FloorPlans({ plans = [], title = "Project" }) {
   const [current, setCurrent] = useState(0);
   const [open, setOpen] = useState(null);
+  const [roomIndex, setRoomIndex] = useState(null);
 
   if (!plans.length) return null;
 
@@ -150,7 +199,7 @@ export default function FloorPlans({ plans = [], title = "Project" }) {
           </RevealText>
           <Reveal>
             <p className="text-sm leading-relaxed text-[#6b6b6b] md:text-base">
-              Choose a floor, then tap the drawing to zoom in.
+              Tap a room to open it on the plan. A balcony also opens the street photograph.
             </p>
           </Reveal>
         </div>
@@ -168,7 +217,10 @@ export default function FloorPlans({ plans = [], title = "Project" }) {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setCurrent(i)}
+                onClick={() => {
+                  setCurrent(i);
+                  setRoomIndex(null);
+                }}
                 className={`border px-4 py-2 text-xs uppercase tracking-[0.14em] transition ${
                   active
                     ? "border-black bg-black text-white"
@@ -182,11 +234,14 @@ export default function FloorPlans({ plans = [], title = "Project" }) {
         </div>
 
         <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-12 lg:gap-8">
-          <figure className={`min-w-0 ${hasRooms ? "lg:col-span-8" : "lg:col-span-12"}`}>
+          <figure className={`relative min-w-0 ${hasRooms ? "lg:col-span-8" : "lg:col-span-12"}`}>
             <button
               type="button"
               className="relative block w-full cursor-zoom-in border border-black/10 bg-white p-0 text-left"
-              onClick={() => setOpen(current)}
+              onClick={() => {
+                setRoomIndex(null);
+                setOpen(current);
+              }}
               aria-label={`Zoom ${plan.title}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -205,6 +260,21 @@ export default function FloorPlans({ plans = [], title = "Project" }) {
                 Tap to zoom
               </span>
             </button>
+            {plan.rooms?.map((room, i) =>
+              room.x == null ? null : (
+                <button
+                  key={`${room.name}-${room.size}-${i}`}
+                  type="button"
+                  className="absolute z-10 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-black/80"
+                  style={{ left: `${room.x}%`, top: `${room.y}%` }}
+                  aria-label={`Open ${room.name}`}
+                  onClick={() => {
+                    setRoomIndex(i);
+                    setOpen(current);
+                  }}
+                />
+              ),
+            )}
           </figure>
 
           <div className={`min-w-0 ${hasRooms ? "lg:col-span-4" : "lg:col-span-12"}`}>
@@ -215,16 +285,36 @@ export default function FloorPlans({ plans = [], title = "Project" }) {
               </p>
             ) : null}
             {hasRooms ? (
-              <dl className="mt-5 divide-y divide-black/10 border-y border-black/10">
-                {plan.rooms.map((room) => (
-                  <div key={room.name} className="flex items-baseline justify-between gap-4 py-2.5">
-                    <dt className="min-w-0 text-sm text-black">{room.name}</dt>
-                    {room.size ? (
-                      <dd className="shrink-0 text-sm tabular-nums text-[#5c5c5c]">{room.size}</dd>
-                    ) : null}
-                  </div>
-                ))}
-              </dl>
+              <div className="mt-5 divide-y divide-black/10 border-y border-black/10">
+                {plan.rooms.map((room, i) => {
+                  const canOpen = room.x != null || room.image;
+                  const row = (
+                    <>
+                      <span className="min-w-0 text-sm text-black">{room.name}</span>
+                      {room.size ? (
+                        <span className="shrink-0 text-sm tabular-nums text-[#5c5c5c]">{room.size}</span>
+                      ) : null}
+                    </>
+                  );
+                  return canOpen ? (
+                    <button
+                      key={`${room.name}-${room.size}-${i}`}
+                      type="button"
+                      className="flex w-full items-baseline justify-between gap-4 py-2.5 text-left [@media(hover:hover)]:hover:bg-black/[0.03]"
+                      onClick={() => {
+                        setRoomIndex(i);
+                        setOpen(current);
+                      }}
+                    >
+                      {row}
+                    </button>
+                  ) : (
+                    <div key={`${room.name}-${room.size}-${i}`} className="flex items-baseline justify-between gap-4 py-2.5">
+                      {row}
+                    </div>
+                  );
+                })}
+              </div>
             ) : null}
             {hasRooms ? (
               <p className="mt-3 text-xs text-[#6b6b6b]">Sizes are in feet and inches, as drawn.</p>
@@ -238,8 +328,10 @@ export default function FloorPlans({ plans = [], title = "Project" }) {
           plans={plans}
           index={open}
           title={title}
+          room={plans[open]?.rooms?.[roomIndex] || null}
           onClose={() => setOpen(null)}
           onChange={(i) => {
+            setRoomIndex(null);
             setOpen(i);
             setCurrent(i);
           }}

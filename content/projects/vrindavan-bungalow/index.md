@@ -87,20 +87,28 @@ plans:
     rooms:
       - name: Formal living
         size: 22'-9" × 20'-0"
+        position: "72,32"
       - name: Informal living
         size: 16'-0" × 13'-0"
+        position: "68,64"
       - name: Informal living 2
         size: 19'-0" × 14'-0"
+        position: "88,52"
       - name: Dining
         size: 13'-0" × 11'-6"
+        position: "42,64"
       - name: Kitchen
         size: 20'-0" × 12'-0"
+        position: "22,50"
       - name: Store room
         size: 7'-0" × 5'-3"
+        position: "38,28"
       - name: Toilet
         size: 7'-0" × 5'-5"
+        position: "48,30"
       - name: Lift
         size: 4'-0" × 4'-0"
+        position: "48,46"
   - image: /uploads/vrindavan-bungalow/vrindavan-plan-second.jpg
     title: Second floor — bedrooms
     description: Three bedrooms with attached toilets and wardrobes, a window seat,
@@ -108,22 +116,35 @@ plans:
     rooms:
       - name: Bedroom 1
         size: 18'-7" × 16'-0"
+        position: "72,34"
       - name: Bedroom 2
         size: 16'-2" × 11'-9"
+        position: "74,70"
       - name: Children's bedroom
         size: 27'-0" × 11'-9"
+        position: "22,70"
       - name: Toilet
         size: 7'-0" × 11'-2"
+        position: "40,32"
       - name: Toilet
         size: 8'-6" × 10'-4"
+        position: "40,68"
       - name: Toilet
         size: 8'-6" × 4'-4"
+        position: "50,68"
       - name: Balcony
         size: 20'-0" × 6'-9"
+        position: "44,84"
+        image: /uploads/vrindavan-bungalow/IMG_6364.PNG
+        caption: Curved balconies on the street elevation.
       - name: Small balcony
         size: 5'-6" × 11'-0"
+        position: "88,36"
+        image: /uploads/vrindavan-bungalow/IMG_6364.PNG
+        caption: Curved balconies on the street elevation.
       - name: Passage
         size: 4'-5" wide
+        position: "48,52"
   - image: /uploads/vrindavan-bungalow/vrindavan-plan-third.jpg
     title: Third floor — bedrooms and double-height garden
     description: Two bedrooms with sitting areas and a double-height garden that
@@ -131,18 +152,27 @@ plans:
     rooms:
       - name: Bedroom 1
         size: 22'-10" × 16'-0"
+        position: "72,34"
       - name: Bedroom 2
         size: 21'-1" × 12'-0"
+        position: "22,40"
       - name: Double-height garden
         size: 11'-6" × 27'-0"
+        position: "48,72"
       - name: Toilet
         size: 7'-0" × 11'-0"
+        position: "40,30"
       - name: Toilet
         size: 7'-7" × 11'-5"
+        position: "28,72"
       - name: Balcony
         size: 20'-0" × 7'-0"
+        position: "84,36"
+        image: /uploads/vrindavan-bungalow/IMG_6364.PNG
+        caption: Curved balconies on the street elevation.
       - name: Passage
         size: 4'-5" wide
+        position: "48,50"
   - image: /uploads/vrindavan-bungalow/vrindavan-plan-fourth.jpg
     title: Fourth floor — bedrooms and terrace
     description: Two bedrooms, a long planted balcony and the lower terrace; the
@@ -150,18 +180,29 @@ plans:
     rooms:
       - name: Bedroom 1
         size: 22'-10" × 16'-0"
+        position: "72,34"
       - name: Bedroom 2
         size: 21'-1" × 12'-0"
+        position: "22,40"
       - name: Toilet
         size: 7'-0" × 11'-0"
+        position: "40,30"
       - name: Toilet
         size: 7'-7" × 11'-5"
+        position: "28,72"
       - name: Balcony
         size: 20'-0" × 7'-0"
+        position: "84,36"
+        image: /uploads/vrindavan-bungalow/IMG_6364.PNG
+        caption: Curved balconies on the street elevation.
       - name: Narrow balcony
         size: 3'-0" wide
+        position: "48,62"
+        image: /uploads/vrindavan-bungalow/IMG_6364.PNG
+        caption: Curved balconies on the street elevation.
       - name: Passage
         size: 4'-5" wide
+        position: "48,50"
 highlights:
   - value: 10,350 sq ft
     label: Built-up area
