@@ -65,7 +65,10 @@ export default function AboutPage() {
             </p>
           </Reveal>
 
-          <dl className="mt-12 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+          <p className="mt-12 max-w-prose text-sm leading-relaxed text-[#6b6b6b]">
+            Practice figures. The projects on this website are a selection, not the full list.
+          </p>
+          <dl className="mt-4 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
             {site.stats.map((stat) => (
               <div key={stat.label} className="border-t border-black/10 pt-3">
                 <dt className="font-display text-3xl text-black md:text-4xl">{stat.value}</dt>
