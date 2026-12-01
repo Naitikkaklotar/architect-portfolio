@@ -39,7 +39,7 @@ images:
       where garden views and shifting daylight invite a quiet moment or
       unhurried conversation.
 featured: true
-hidden: false
+hidden: true
 cover_mobile: /uploads/tulsian-farmhouse/IMG_6164.PNG
 cover_zoom: true
 gallery_aspect: ""
