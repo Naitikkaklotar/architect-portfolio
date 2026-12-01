@@ -130,11 +130,20 @@
 
   var publishStartedAt = 0; // set when user clicks Publish; wait for a newer Actions run
 
-  /** Call right after Publish so the lock appears before GitHub reports the run. */
+  /** Lock immediately on Publish / Hide / Show — before GitHub Actions shows up. */
   window.kkLockForPublish = function () {
     publishStartedAt = Date.now();
+    wasBusy = true;
     setState("busy", "Publishing… please wait");
     setDeployLock(true, new Date().toISOString());
+    check();
+  };
+
+  /** Unlock only if the change never reached GitHub (failed save). */
+  window.kkUnlockPublish = function () {
+    publishStartedAt = 0;
+    wasBusy = false;
+    setDeployLock(false);
     check();
   };
 
@@ -504,6 +513,24 @@
     if (!saved) savedOnce = false;
   }
 
+  // Lock the moment Publish is clicked — not after the save finishes.
+  document.addEventListener(
+    "click",
+    function (event) {
+      if (document.body.classList.contains("kk-deploy-busy")) return;
+      var button = event.target && event.target.closest ? event.target.closest("button") : null;
+      if (!button) return;
+      var label = (button.textContent || "").replace(/\s+/g, " ").trim();
+      var isPublish =
+        /PublishButton/i.test(button.className || "") ||
+        /^publish(\s|$)/i.test(label) ||
+        /^publish now$/i.test(label);
+      if (!isPublish) return;
+      if (typeof window.kkLockForPublish === "function") window.kkLockForPublish();
+    },
+    true
+  );
+
   function relabelLogin() {
     document.querySelectorAll("button").forEach(function (button) {
       if (/login with github/i.test(button.textContent || "")) {
@@ -637,8 +664,11 @@
 
       button.addEventListener("click", function () {
         if (button.disabled || !button.hasAttribute("data-on")) return;
+        if (document.body.classList.contains("kk-deploy-busy")) return;
         var nextHidden = button.getAttribute("data-on") !== "0";
         button.disabled = true;
+        // Lock instantly so nothing else can be clicked while this save + deploy runs.
+        if (typeof window.kkLockForPublish === "function") window.kkLockForPublish();
         fetch(fileUrl + "?ref=main&t=" + Date.now(), {
           cache: "no-store",
           headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
@@ -672,14 +702,17 @@
             showNote(
               "<strong>" +
                 (nextHidden ? "Hidden from the website." : "Visible on the website again.") +
-                "</strong> The live site updates in about 2 minutes."
+                "</strong> Publishing now — please wait."
             );
           })
           .catch(function () {
+            if (typeof window.kkUnlockPublish === "function") window.kkUnlockPublish();
             showNote("<strong>Could not change this project.</strong> Open it and use “Hide this project” instead.");
           })
           .then(function () {
-            if (button.hasAttribute("data-on")) button.disabled = false;
+            if (button.hasAttribute("data-on") && !document.body.classList.contains("kk-deploy-busy")) {
+              button.disabled = false;
+            }
           });
       });
     });
