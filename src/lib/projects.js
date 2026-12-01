@@ -119,7 +119,21 @@ function normalizePlans(plans) {
       if (!src) return null;
       const rooms = (Array.isArray(item.rooms) ? item.rooms : [])
         .filter((r) => r && r.name)
-        .map((r) => ({ name: String(r.name), size: r.size ? String(r.size) : "" }));
+        .map((r) => {
+          const parts = String(r.position || "")
+            .split(",")
+            .map((n) => Number(n.trim()));
+          const x = parts[0];
+          const y = parts[1];
+          return {
+            name: String(r.name),
+            size: r.size ? String(r.size) : "",
+            caption: r.caption ? String(r.caption) : "",
+            image: r.image ? String(r.image) : "",
+            x: Number.isFinite(x) ? x : null,
+            y: Number.isFinite(y) ? y : null,
+          };
+        });
       return {
         src,
         title: item.title || item.caption || "Floor plan",

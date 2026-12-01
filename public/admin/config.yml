@@ -266,6 +266,9 @@ collections:
             fields:
               - { label: Room, name: name, widget: string }
               - { label: Size, name: size, widget: string, required: false, hint: "Example: 22'-9\" × 20'-0\"" }
+              - { label: "Spot on the plan", name: position, widget: string, required: false, hint: "Where to place the dot, as percent from the top-left. Example: 22,48" }
+              - { label: "Room photo", name: image, widget: image, required: false, choose_url: true }
+              - { label: "Photo caption", name: caption, widget: string, required: false }
 
       - label: "Extra: Key numbers strip"
         name: highlights
