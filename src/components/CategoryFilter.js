@@ -3,9 +3,16 @@
 import { useMemo, useState } from "react";
 import ProjectCard from "./ProjectCard";
 
-const CATEGORIES = ["All", "Residential", "Commercial", "Interior", "Other"];
+const CATEGORY_ORDER = ["Residential", "Interior", "Commercial", "Other"];
 
 export default function CategoryFilter({ projects }) {
+  const categories = useMemo(() => {
+    const present = new Set(projects.map((project) => project.category).filter(Boolean));
+    const known = CATEGORY_ORDER.filter((category) => present.has(category));
+    const extra = [...present].filter((category) => !CATEGORY_ORDER.includes(category)).sort();
+    return ["All", ...known, ...extra];
+  }, [projects]);
+
   const [active, setActive] = useState("All");
 
   const filtered = useMemo(() => {
@@ -20,7 +27,7 @@ export default function CategoryFilter({ projects }) {
         role="tablist"
         aria-label="Filter by category"
       >
-        {CATEGORIES.map((category) => {
+        {categories.map((category) => {
           const selected = active === category;
           return (
             <button
