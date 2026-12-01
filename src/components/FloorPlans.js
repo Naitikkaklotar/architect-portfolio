@@ -18,6 +18,13 @@ function PlanViewer({ plans, index, onClose, onChange, title, room }) {
   const scrollRef = useRef(null);
   const plan = plans[index];
   const zoom = ZOOM_STEPS[zoomIndex];
+  const roomKey = room ? `${room.name}|${room.size}|${room.image}|${room.x}|${room.y}` : "";
+  const [trackedRoom, setTrackedRoom] = useState(roomKey);
+  if (trackedRoom !== roomKey) {
+    setTrackedRoom(roomKey);
+    setShowPhoto(Boolean(room?.image));
+    if (room?.x != null) setZoomIndex(2);
+  }
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -36,11 +43,6 @@ function PlanViewer({ plans, index, onClose, onChange, title, room }) {
       window.removeEventListener("keydown", onKey);
     };
   }, [index, plans.length, onClose, onChange]);
-
-  useEffect(() => {
-    setShowPhoto(Boolean(room?.image));
-    if (room?.x != null) setZoomIndex(2);
-  }, [room]);
 
   useEffect(() => {
     if (!room || room.x == null || showPhoto) return undefined;
