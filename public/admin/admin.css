@@ -780,6 +780,141 @@ body:has([class*="AuthenticationPage"])::before {
   50% { opacity: 0.3; }
 }
 
+/* ---------- Deploy lock: pause editing while publish runs ---------- */
+body.kk-deploy-busy {
+  overflow: hidden !important;
+}
+
+body.kk-deploy-busy > *:not(#kk-deploy-lock):not(#kk-toast):not(#kk-status) {
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+#kk-deploy-lock {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(250, 249, 247, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+#kk-deploy-lock.is-on {
+  display: flex;
+}
+
+.kk-deploy-card {
+  width: min(420px, 100%);
+  padding: 28px 24px 22px;
+  background: #fff;
+  border: 1px solid var(--kk-line-strong);
+  border-radius: 8px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.16);
+  text-align: center;
+}
+
+.kk-deploy-spinner {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 16px;
+  border: 3px solid rgba(0, 0, 0, 0.1);
+  border-top-color: var(--kk-ink);
+  border-radius: 50%;
+  animation: kk-spin 0.9s linear infinite;
+}
+
+@keyframes kk-spin {
+  to { transform: rotate(360deg); }
+}
+
+#kk-deploy-title {
+  margin: 0;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--kk-ink);
+  line-height: 1.2;
+}
+
+.kk-deploy-copy {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--kk-ink-2);
+}
+
+.kk-deploy-timer {
+  margin: 18px 0 10px;
+  font-family: "Jost", "Inter", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--kk-ink);
+}
+
+.kk-deploy-sep {
+  color: var(--kk-ink-3);
+}
+
+.kk-deploy-bar {
+  height: 6px;
+  margin: 0 auto 14px;
+  max-width: 260px;
+  background: var(--kk-bg-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.kk-deploy-bar-fill {
+  display: block;
+  height: 100%;
+  width: 4%;
+  background: var(--kk-ink);
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+.kk-deploy-hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--kk-ink-3);
+}
+
+.kk-deploy-site {
+  display: inline-flex;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--kk-line-strong);
+  border-radius: 2px;
+  color: var(--kk-ink);
+  text-decoration: none;
+  font-family: "Jost", "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  pointer-events: auto;
+}
+
+.kk-deploy-site:hover {
+  background: var(--kk-bg-2);
+}
+
+@media (max-width: 800px) {
+  .kk-deploy-card {
+    padding: 24px 18px 18px;
+  }
+
+  #kk-deploy-title {
+    font-size: 22px;
+  }
+}
+
 #kk-toast {
   display: none;
   position: fixed;

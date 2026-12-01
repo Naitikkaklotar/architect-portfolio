@@ -5,7 +5,8 @@
   var REPO = "Naitikkaklotar/architect-portfolio";
   var SITE = "https://architect-portfolio.kkarchitect.workers.dev";
 
-  /* ---------- 1. Live-site status ---------- */
+  /* ---------- 1. Live-site status + deploy lock ---------- */
+  var ESTIMATE_SEC = 150; // ~2.5 minutes typical Cloudflare deploy
   var badge = document.createElement("a");
   badge.id = "kk-status";
   badge.href = SITE;
@@ -18,6 +19,12 @@
   });
   if (document.body) document.body.appendChild(badge);
 
+  var lockEl = null;
+  var lockTimer = null;
+  var lockStartedAt = 0;
+  var pollTimer = null;
+  var wasBusy = false;
+
   function ago(iso) {
     var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
     if (s < 60) return "just now";
@@ -26,15 +33,132 @@
     return Math.round(s / 86400) + " days ago";
   }
 
+  function formatClock(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
   function setState(state, text) {
     badge.setAttribute("data-state", state);
     badge.querySelector(".kk-status-text").textContent = text;
   }
 
+  function ensureLock() {
+    if (lockEl) return lockEl;
+    lockEl = document.createElement("div");
+    lockEl.id = "kk-deploy-lock";
+    lockEl.setAttribute("role", "alertdialog");
+    lockEl.setAttribute("aria-modal", "true");
+    lockEl.setAttribute("aria-labelledby", "kk-deploy-title");
+    lockEl.innerHTML =
+      '<div class="kk-deploy-card">' +
+      '<div class="kk-deploy-spinner" aria-hidden="true"></div>' +
+      '<h2 id="kk-deploy-title">Publishing to the live site</h2>' +
+      '<p class="kk-deploy-copy">Please wait. Editing is paused so another change does not interrupt this publish.</p>' +
+      '<p class="kk-deploy-timer"><span class="kk-deploy-elapsed">0:00</span>' +
+      ' <span class="kk-deploy-sep">·</span> ' +
+      'about <span class="kk-deploy-left">2:30</span> left</p>' +
+      '<div class="kk-deploy-bar" aria-hidden="true"><span class="kk-deploy-bar-fill"></span></div>' +
+      '<p class="kk-deploy-hint">Usually finishes in about 2 minutes. Keep this tab open.</p>' +
+      '<a class="kk-deploy-site" href="' +
+      SITE +
+      '" target="_blank" rel="noopener">Open live site</a>' +
+      "</div>";
+    document.body.appendChild(lockEl);
+
+    // Block keyboard shortcuts that could save/publish while locked.
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (!document.body.classList.contains("kk-deploy-busy")) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        var meta = event.metaKey || event.ctrlKey;
+        if (meta && /^[sSpP]$/.test(event.key)) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      },
+      true
+    );
+    return lockEl;
+  }
+
+  function tickLockClock() {
+    if (!lockEl || !document.body.classList.contains("kk-deploy-busy")) return;
+    var elapsed = Math.max(0, (Date.now() - lockStartedAt) / 1000);
+    var left = Math.max(0, ESTIMATE_SEC - elapsed);
+    var pct = Math.min(95, Math.round((elapsed / ESTIMATE_SEC) * 100));
+    var elapsedNode = lockEl.querySelector(".kk-deploy-elapsed");
+    var leftNode = lockEl.querySelector(".kk-deploy-left");
+    var fill = lockEl.querySelector(".kk-deploy-bar-fill");
+    if (elapsedNode) elapsedNode.textContent = formatClock(elapsed);
+    if (leftNode) {
+      leftNode.textContent = left > 0 ? formatClock(left) : "finishing…";
+    }
+    if (fill) fill.style.width = pct + "%";
+  }
+
+  function setDeployLock(busy, startedIso) {
+    ensureLock();
+    if (busy) {
+      var startMs = startedIso ? new Date(startedIso).getTime() : Date.now();
+      if (!lockStartedAt || Math.abs(startMs - lockStartedAt) > 5000) {
+        lockStartedAt = startMs;
+      }
+      document.body.classList.add("kk-deploy-busy");
+      lockEl.classList.add("is-on");
+      tickLockClock();
+      if (!lockTimer) lockTimer = setInterval(tickLockClock, 1000);
+      schedulePoll(5000);
+    } else {
+      document.body.classList.remove("kk-deploy-busy");
+      lockEl.classList.remove("is-on");
+      if (lockTimer) {
+        clearInterval(lockTimer);
+        lockTimer = null;
+      }
+      lockStartedAt = 0;
+      schedulePoll(20000);
+    }
+  }
+
+  var publishStartedAt = 0; // set when user clicks Publish; wait for a newer Actions run
+
+  /** Call right after Publish so the lock appears before GitHub reports the run. */
+  window.kkLockForPublish = function () {
+    publishStartedAt = Date.now();
+    setState("busy", "Publishing… please wait");
+    setDeployLock(true, new Date().toISOString());
+    check();
+  };
+
+  function schedulePoll(ms) {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(check, ms);
+  }
+
+  function authHeaders() {
+    var headers = { Accept: "application/vnd.github+json" };
+    try {
+      var raw = localStorage.getItem("decap-cms-user") || localStorage.getItem("netlify-cms-user");
+      if (raw) {
+        var user = JSON.parse(raw);
+        if (user && user.token) headers.Authorization = "Bearer " + user.token;
+      }
+    } catch (e) {}
+    return headers;
+  }
+
   function check() {
     fetch(
       "https://api.github.com/repos/" + REPO + "/actions/runs?branch=main&per_page=1",
-      { headers: { Accept: "application/vnd.github+json" } }
+      { headers: authHeaders(), cache: "no-store" }
     )
       .then(function (r) {
         if (!r.ok) throw new Error("status " + r.status);
@@ -42,21 +166,58 @@
       })
       .then(function (data) {
         var run = data.workflow_runs && data.workflow_runs[0];
-        if (!run) return setState("unknown", "Live site status unavailable");
-        if (run.status !== "completed") {
-          return setState("busy", "Publishing… the live site updates in about 2 minutes");
+        if (!run) {
+          if (!publishStartedAt) setDeployLock(false);
+          return setState("unknown", "Live site status unavailable");
         }
+
+        var runCreated = new Date(run.created_at).getTime();
+        var runUpdated = new Date(run.updated_at).getTime();
+        var waitingForNewRun =
+          publishStartedAt &&
+          runCreated < publishStartedAt - 3000 &&
+          run.status === "completed";
+
+        if (run.status !== "completed" || waitingForNewRun) {
+          wasBusy = true;
+          if (!waitingForNewRun) {
+            setDeployLock(true, run.run_started_at || run.created_at);
+          } else {
+            setDeployLock(true, new Date(publishStartedAt).toISOString());
+          }
+          return setState("busy", "Publishing… please wait — editing is paused");
+        }
+
+        // If we just published, ignore an older completed run until this one finishes.
+        if (publishStartedAt && runUpdated < publishStartedAt - 3000) {
+          wasBusy = true;
+          setDeployLock(true, new Date(publishStartedAt).toISOString());
+          return setState("busy", "Publishing… please wait — editing is paused");
+        }
+
+        publishStartedAt = 0;
+        setDeployLock(false);
         if (run.conclusion === "success") {
+          if (wasBusy) {
+            wasBusy = false;
+            showToast(
+              "<strong>Live site updated.</strong><br>You can edit again. Refresh the website to see the change."
+            );
+          }
           return setState("ok", "Live site is up to date · updated " + ago(run.updated_at));
         }
+        wasBusy = false;
         setState("fail", "The last publish did not finish. Please tell your developer.");
       })
       .catch(function () {
-        setState("unknown", "Live site status unavailable");
+        // Keep an existing lock if we already know a publish is running.
+        if (!document.body.classList.contains("kk-deploy-busy")) {
+          setState("unknown", "Live site status unavailable");
+        }
       });
   }
   check();
-  setInterval(check, 20000);
+  schedulePoll(20000);
 
   /* ---------- 2. Big photo warning ---------- */
   var LIMIT = 5 * 1024 * 1024;
@@ -336,19 +497,9 @@
     var saved = /CHANGES SAVED/i.test(body);
     if (saved && !savedOnce) {
       savedOnce = true;
-      var toast = document.getElementById("kk-toast");
-      if (!toast) {
-        toast = document.createElement("div");
-        toast.id = "kk-toast";
-        toast.setAttribute("role", "status");
-        document.body.appendChild(toast);
+      if (typeof window.kkLockForPublish === "function") {
+        window.kkLockForPublish();
       }
-      toast.innerHTML =
-        "<strong>Published.</strong> The live site updates in about 2 minutes. Then refresh the website to see it." +
-        '<button type="button" aria-label="Close" id="kk-toast-close">×</button>';
-      toast.style.display = "block";
-      var close = document.getElementById("kk-toast-close");
-      if (close) close.onclick = function () { toast.style.display = "none"; };
     }
     if (!saved) savedOnce = false;
   }
