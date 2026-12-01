@@ -447,35 +447,57 @@
       card.classList.add("kk-project-card");
       card.appendChild(button);
 
+      // Per-project folders: content/projects/<slug>/index.md (not <slug>.md).
       var fileUrl =
-        "https://api.github.com/repos/" + GH_REPO + "/contents/content/projects/" + slug + ".md";
+        "https://api.github.com/repos/" +
+        GH_REPO +
+        "/contents/content/projects/" +
+        encodeURIComponent(slug) +
+        "/index.md";
+
+      function markToggleUnavailable() {
+        button.removeAttribute("data-on");
+        button.setAttribute("aria-pressed", "false");
+        button.querySelector(".kk-vis-label").textContent = "Can't load";
+        button.disabled = true;
+        button.title = "Could not read this project file. Open it and use Hide this project instead.";
+        card.classList.remove("kk-card-hidden");
+      }
 
       fetch(fileUrl + "?ref=main", {
         cache: "no-store",
         headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
       })
-        .then(function (response) { return response.json(); })
+        .then(function (response) {
+          if (!response.ok) throw new Error("status " + response.status);
+          return response.json();
+        })
         .then(function (data) {
-          if (!data.content) throw new Error("missing");
+          if (!data || !data.content || !data.sha) throw new Error("missing");
           var hidden = /^hidden:\s*true\s*$/m.test(decodeB64(data.content).split("---")[1] || "");
           paintToggle(button, hidden);
           button.disabled = false;
+          button.removeAttribute("title");
         })
         .catch(function () {
-          paintToggle(button, false);
-          button.disabled = false;
+          // Do not assume visible — a failed fetch used to paint "On website" incorrectly.
+          markToggleUnavailable();
         });
 
       button.addEventListener("click", function () {
-        if (button.disabled) return;
+        if (button.disabled || !button.hasAttribute("data-on")) return;
         var nextHidden = button.getAttribute("data-on") !== "0";
         button.disabled = true;
         fetch(fileUrl + "?ref=main&t=" + Date.now(), {
           cache: "no-store",
           headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
         })
-          .then(function (response) { return response.json(); })
+          .then(function (response) {
+            if (!response.ok) throw new Error("status " + response.status);
+            return response.json();
+          })
           .then(function (data) {
+            if (!data || !data.content || !data.sha) throw new Error("missing");
             var next = withHidden(decodeB64(data.content), nextHidden);
             if (!next) throw new Error("Could not update this project");
             return fetch(fileUrl, {
@@ -506,7 +528,7 @@
             showNote("<strong>Could not change this project.</strong> Open it and use “Hide this project” instead.");
           })
           .then(function () {
-            button.disabled = false;
+            if (button.hasAttribute("data-on")) button.disabled = false;
           });
       });
     });
