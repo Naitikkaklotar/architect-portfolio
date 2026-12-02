@@ -10,6 +10,7 @@ import ProgressTimeline from "@/components/ProgressTimeline";
 import ProjectNumber from "@/components/ProjectNumber";
 import Reveal from "@/components/Reveal";
 import RevealText from "@/components/RevealText";
+import ProjectImage from "@/components/ProjectImage";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import {
   getAdjacentProjects,
@@ -88,6 +89,11 @@ export default async function ProjectPage({ params }) {
   };
 
   const sections = [
+    {
+      href: `/projects/${project.slug}/walkthrough`,
+      label: "3D walkthrough",
+      show: project.images.length > 1,
+    },
     { href: "#gallery", label: "Gallery", show: project.images.length > 0 },
     { href: "#compare", label: "Before / after", show: Boolean(project.compare) },
     { href: "#floor-plans", label: "Floor plans", show: project.plans.length > 0 },
@@ -165,6 +171,30 @@ export default async function ProjectPage({ params }) {
             ))}
           </ul>
         </Reveal>
+      ) : null}
+
+      {project.images.length > 1 ? (
+        <Link
+          href={`/projects/${project.slug}/walkthrough`}
+          className="relative block h-[100svh] text-white"
+        >
+          <ProjectImage
+            src={project.images[0].src}
+            alt={project.images[0].caption || project.title}
+            sizes="100vw"
+            priority
+          />
+          <div className="absolute inset-0 bg-black/35" />
+          <div className="relative flex h-full flex-col items-center justify-center px-6 text-center">
+            <p className="text-[11px] uppercase tracking-[0.28em] text-white/80">
+              {project.category || "Project"}
+            </p>
+            <p className="mt-4 max-w-4xl font-display text-5xl uppercase leading-[0.9] md:text-8xl">
+              {project.title}
+            </p>
+            <p className="mt-6 text-[11px] uppercase tracking-[0.28em]">Scroll to enter</p>
+          </div>
+        </Link>
       ) : null}
 
       <div id="gallery" className="site-container space-y-8 py-14 md:space-y-10 md:py-20 scroll-mt-24">

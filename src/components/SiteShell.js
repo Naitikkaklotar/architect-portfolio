@@ -8,6 +8,7 @@ import FloatingContact from "./FloatingContact";
 export default function SiteShell({ children }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
+  const isWalk = pathname?.includes("/walkthrough");
 
   if (isAdmin) {
     return children;
@@ -17,8 +18,8 @@ export default function SiteShell({ children }) {
     <>
       <Navbar />
       <main className="flex-1">{children}</main>
-      <Footer />
-      <FloatingContact />
+      {isWalk ? null : <Footer />}
+      {isWalk ? null : <FloatingContact />}
     </>
   );
 }

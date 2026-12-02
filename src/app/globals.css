@@ -23,6 +23,201 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Walkthrough only. The rest of the site keeps its own scroll and header. */
+html.walk-film {
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+}
+
+html.walk-film header {
+  background-color: transparent;
+  border-color: transparent;
+  color: #fff;
+}
+
+html.walk-film header a,
+html.walk-film header button {
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
+}
+
+.walk-scroll {
+  position: relative;
+  background: #000;
+}
+
+.walk-stage {
+  position: relative;
+  background: #000;
+}
+
+.walk-panel {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  color: #fff;
+}
+
+html.walk-motion .walk-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+html.walk-motion .walk-panel {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+html.walk-motion .walk-panel:not(:first-child) {
+  opacity: 0;
+}
+
+.walk-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.walk-parallax {
+  position: absolute;
+  inset: -8%;
+}
+
+.walk-zoom {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+}
+
+.walk-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.42) 0%,
+    rgba(0, 0, 0, 0.22) 48%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+  pointer-events: none;
+}
+
+.walk-copy {
+  position: absolute;
+  top: 50%;
+  right: 3.5rem;
+  left: 0;
+  z-index: 2;
+  padding: 0 1.5rem;
+  color: #fff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
+  transform: translateY(-50%);
+}
+
+.walk-index {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.walk-mask {
+  overflow: hidden;
+}
+
+.walk-heading {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(2.25rem, 12vw, 4rem);
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.walk-line {
+  display: -webkit-box;
+  max-width: 26rem;
+  margin: 1rem 0 0;
+  overflow: hidden;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+html.walk-motion:not(.walk-ready) .walk-panel:not(:first-child) .walk-heading {
+  transform: translateY(100%);
+}
+
+html.walk-motion .walk-index,
+html.walk-motion .walk-line {
+  opacity: 0;
+}
+
+.walk-progress {
+  position: fixed;
+  top: 50%;
+  right: 1.15rem;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  transform: translateY(-50%);
+}
+
+.walk-progress p {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+}
+
+.walk-progress span {
+  display: block;
+  width: 1px;
+  height: 1.1rem;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.walk-progress span.is-on {
+  height: 2rem;
+  background: #fff;
+}
+
+.walk-back {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.25rem;
+  z-index: 50;
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .walk-copy {
+    right: 5.5rem;
+    padding: 0 4rem;
+  }
+
+  .walk-heading {
+    font-size: clamp(4rem, 9vw, 9rem);
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
