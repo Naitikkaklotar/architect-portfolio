@@ -26,14 +26,17 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const overHero = isHome && !scrolled && !open;
+  const isWalk = pathname?.includes("/walkthrough");
+  const overHero = (isHome && !scrolled && !open) || isWalk;
   const barClass = overHero
     ? "bg-transparent text-white"
     : "border-b border-black/10 bg-[#faf9f7]/95 text-black backdrop-blur-md";
 
   return (
     <>
-      <header className={`sticky top-0 z-40 transition-colors duration-300 ${barClass}`}>
+      <header
+        className={`${isWalk ? "fixed inset-x-0" : "sticky"} top-0 z-40 transition-colors duration-300 ${barClass}`}
+      >
         <nav className="site-container flex h-16 items-center justify-between sm:h-20 md:h-[5.25rem]">
           <Link
             href="/"
