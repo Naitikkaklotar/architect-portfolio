@@ -29,6 +29,17 @@ html.walk-film {
   scroll-snap-type: none;
 }
 
+@media (max-width: 767px) {
+  html.walk-film {
+    scroll-snap-type: y mandatory;
+  }
+
+  .walk-panel {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
 html.walk-film header {
   background-color: transparent;
   border-color: transparent;
@@ -152,15 +163,6 @@ html.walk-motion .walk-panel:not(:first-child) {
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-}
-
-html.walk-motion:not(.walk-ready) .walk-panel:not(:first-child) .walk-heading {
-  transform: translateY(100%);
-}
-
-html.walk-motion .walk-index,
-html.walk-motion .walk-line {
-  opacity: 0;
 }
 
 .walk-progress {

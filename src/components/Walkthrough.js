@@ -2,11 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { responsiveSrcSet } from "@/lib/responsiveImage";
+import { responsiveSrc, responsiveSrcSet } from "@/lib/responsiveImage";
 
 /**
- * Pinned-feeling fullscreen crossfade. The photographs stay fixed and the
- * page scroll drives the fade. GSAP and Lenis run only on this page.
+ * Fullscreen photographs. Phones snap one photo at a time. Wider screens
+ * crossfade on scroll, without moving or zooming the picture.
  */
 export default function Walkthrough({
   images = [],
@@ -37,7 +37,8 @@ export default function Walkthrough({
     }
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+    const phone = window.matchMedia("(max-width: 767px)").matches;
+    if (reduce || phone) {
       const observer = new IntersectionObserver(
         (entries) => {
           const visible = entries
@@ -63,49 +64,24 @@ export default function Walkthrough({
     (async () => {
       const gsap = (await import("gsap")).default;
       const { ScrollTrigger } = await import("gsap/ScrollTrigger");
-      const { default: Lenis } = await import("lenis");
       if (!alive) return;
 
       gsap.registerPlugin(ScrollTrigger);
-      const lenis = new Lenis({ autoRaf: false });
-      lenis.on("scroll", ScrollTrigger.update);
-      const tick = (time) => lenis.raf(time * 1000);
-      gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
 
       const ctx = gsap.context(() => {
         const slides = gsap.utils.toArray("[data-panel]", root);
-        const parallax = gsap.utils.toArray("[data-parallax]", root);
-        const zooms = gsap.utils.toArray("[data-zoom]", root);
-        const headings = gsap.utils.toArray("[data-heading]", root);
-        const lines = gsap.utils.toArray("[data-line]", root);
-        const indexes = gsap.utils.toArray("[data-index]", root);
         const n = slides.length;
 
         gsap.set(slides, { autoAlpha: 0 });
         gsap.set(slides[0], { autoAlpha: 1 });
-        gsap.set(zooms, { scale: 1.1 });
-        gsap.set(zooms[0], { scale: 1 });
-        gsap.set(headings, { y: 0 });
-        gsap.set(headings.slice(1), { yPercent: 100 });
-        gsap.set(lines, { autoAlpha: 0 });
-        gsap.set(indexes, { autoAlpha: 0 });
-        gsap.set(indexes[0], { autoAlpha: 1 });
-        gsap.set(lines[0], { autoAlpha: 1 });
         html.classList.add("walk-ready");
-
-        gsap.fromTo(
-          headings[0],
-          { y: 0, yPercent: 100 },
-          { y: 0, yPercent: 0, duration: 0.9, ease: "power3.out" },
-        );
 
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: root,
             start: "top top",
             end: "bottom bottom",
-            scrub: true,
+            scrub: 0.25,
             invalidateOnRefresh: true,
             onUpdate(self) {
               showIndex(Math.min(n - 1, Math.round(self.progress * (n - 1))));
@@ -114,29 +90,10 @@ export default function Walkthrough({
         });
 
         slides.forEach((_, i) => {
-          tl.fromTo(
-            parallax[i],
-            { yPercent: 6 },
-            { yPercent: -6, ease: "none", duration: 1 },
-            i,
-          );
           if (i === n - 1) return;
-          const at = i + 0.48;
-          tl.to(indexes[i], { autoAlpha: 0, duration: 0.15 }, at);
-          tl.to(lines[i], { autoAlpha: 0, duration: 0.15 }, at);
-          tl.to(headings[i], { autoAlpha: 0, duration: 0.15 }, at);
-          tl.to(zooms[i], { scale: 1.1, ease: "none", duration: 0.4 }, at);
-          tl.to(slides[i], { autoAlpha: 0, ease: "none", duration: 0.4 }, at);
-          tl.fromTo(zooms[i + 1], { scale: 1.1 }, { scale: 1, ease: "none", duration: 0.4 }, at);
-          tl.fromTo(slides[i + 1], { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", duration: 0.4 }, at);
-          tl.fromTo(
-            headings[i + 1],
-            { y: 0, yPercent: 100, autoAlpha: 1 },
-            { y: 0, yPercent: 0, autoAlpha: 1, ease: "power3.out", duration: 0.32 },
-            at + 0.08,
-          );
-          tl.to(indexes[i + 1], { autoAlpha: 1, duration: 0.2 }, at + 0.28);
-          tl.to(lines[i + 1], { autoAlpha: 1, duration: 0.2 }, at + 0.36);
+          const at = i + 0.55;
+          tl.to(slides[i], { autoAlpha: 0, ease: "none", duration: 0.35 }, at);
+          tl.fromTo(slides[i + 1], { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", duration: 0.35 }, at);
         });
       }, root);
 
@@ -148,9 +105,6 @@ export default function Walkthrough({
 
       cleanup = () => {
         ctx.revert();
-        lenis.destroy();
-        gsap.ticker.remove(tick);
-        gsap.ticker.lagSmoothing(500, 33);
         root.style.height = "";
       };
       if (!alive) cleanup();
@@ -189,11 +143,14 @@ export default function Walkthrough({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     data-zoom
-                    src={image.src}
+                    src={responsiveSrc(image.src, 1600)}
                     srcSet={responsiveSrcSet(image.src)}
                     alt={image.caption || `${title} — ${i + 1}`}
                     className="walk-zoom"
                     sizes="100vw"
+                    loading={i === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    fetchPriority={i === 0 ? "high" : "low"}
                     draggable={false}
                   />
                 </div>

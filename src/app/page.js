@@ -3,6 +3,7 @@ import HeroFilm from "@/components/HeroFilm";
 import ProjectCard from "@/components/ProjectCard";
 import Reveal from "@/components/Reveal";
 import RevealText from "@/components/RevealText";
+import { responsiveSrc } from "@/lib/responsiveImage";
 import { getFeaturedProjects } from "@/lib/projects";
 import homeData from "../../content/pages/home.json";
 import { site, whatsappUrl } from "@/lib/site";
@@ -36,7 +37,7 @@ export default function HomePage() {
           mobileSrc={
             heroProject?.slug === "vrindavan-bungalow" ? "/clips/bungalow-walkthrough-mobile.mp4" : ""
           }
-          poster={heroImage}
+          poster={responsiveSrc(heroImage, 960)}
           alt={
             heroProject
               ? `${heroProject.title} — featured project`
