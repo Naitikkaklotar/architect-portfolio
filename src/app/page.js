@@ -33,6 +33,9 @@ export default function HomePage() {
       <section className="relative -mt-16 min-h-[70dvh] overflow-hidden sm:-mt-20 md:-mt-[5.25rem] md:min-h-[85dvh]">
         <HeroFilm
           src={heroProject?.slug === "vrindavan-bungalow" ? "/clips/bungalow-walkthrough.mp4" : ""}
+          mobileSrc={
+            heroProject?.slug === "vrindavan-bungalow" ? "/clips/bungalow-walkthrough-mobile.mp4" : ""
+          }
           poster={heroImage}
           alt={
             heroProject
