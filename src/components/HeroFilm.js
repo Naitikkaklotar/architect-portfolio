@@ -11,7 +11,6 @@ export default function HeroFilm({ src, mobileSrc, poster, alt }) {
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !src) return undefined;
-    const query = window.matchMedia("(max-width: 767px)");
     let alive = true;
 
     function start() {
@@ -21,21 +20,10 @@ export default function HeroFilm({ src, mobileSrc, poster, alt }) {
       if (pending) pending.catch(() => {});
     }
 
-    function pick() {
-      const next = query.matches && mobileSrc ? mobileSrc : src;
-      if (video.getAttribute("src") !== next) {
-        video.src = next;
-        video.load();
-      }
-      if (video.readyState >= 2) start();
-      else video.addEventListener("canplay", start, { once: true });
-    }
-
-    pick();
-    query.addEventListener("change", pick);
+    if (video.readyState >= 2) start();
+    else video.addEventListener("canplay", start, { once: true });
     return () => {
       alive = false;
-      query.removeEventListener("change", pick);
     };
   }, [src, mobileSrc]);
 
@@ -51,9 +39,12 @@ export default function HeroFilm({ src, mobileSrc, poster, alt }) {
       muted
       loop
       playsInline
-      preload="auto"
+      preload="metadata"
       poster={poster}
       aria-label={alt}
-    />
+    >
+      {mobileSrc ? <source src={mobileSrc} media="(max-width: 767px)" type="video/mp4" /> : null}
+      <source src={src} type="video/mp4" />
+    </video>
   );
 }
