@@ -1,7 +1,7 @@
 import Link from "next/link";
+import HeroFilm from "@/components/HeroFilm";
 import ProjectCard from "@/components/ProjectCard";
 import Reveal from "@/components/Reveal";
-import RevealImage from "@/components/RevealImage";
 import RevealText from "@/components/RevealText";
 import { getFeaturedProjects } from "@/lib/projects";
 import homeData from "../../content/pages/home.json";
@@ -31,16 +31,14 @@ export default function HomePage() {
   return (
     <>
       <section className="relative -mt-16 min-h-[70dvh] overflow-hidden sm:-mt-20 md:-mt-[5.25rem] md:min-h-[85dvh]">
-        <RevealImage
-          src={heroImage}
+        <HeroFilm
+          src={heroProject?.slug === "vrindavan-bungalow" ? "/clips/bungalow-walkthrough.mp4" : ""}
+          poster={heroImage}
           alt={
             heroProject
               ? `${heroProject.title} — featured project`
               : "KK Architect — architecture photograph"
           }
-          aspect="auto"
-          priority
-          sizes="100vw"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/20 to-black/10" />
         <div className="site-container relative flex min-h-[70dvh] flex-col justify-end pb-12 pt-28 md:min-h-[85dvh] md:pb-16 md:pt-32">
@@ -66,7 +64,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="site-container site-section scroll-mt-24">
+      <section id="featured" className="site-container site-section scroll-mt-24">
         <div className="mb-8 max-w-2xl md:mb-12">
           <RevealText
             as="h2"
