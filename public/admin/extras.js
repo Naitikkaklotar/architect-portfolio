@@ -7,6 +7,7 @@
 
   /* ---------- 1. Live-site status + deploy lock ---------- */
   var ESTIMATE_SEC = 150; // ~2.5 minutes typical Cloudflare deploy
+  var LOCK_TIMEOUT_SEC = 360; // never leave the editor blocked longer than this
   var badge = document.createElement("a");
   badge.id = "kk-status";
   badge.href = SITE;
@@ -65,8 +66,16 @@
       '<a class="kk-deploy-site" href="' +
       SITE +
       '" target="_blank" rel="noopener">Open live site</a>' +
+      '<button type="button" class="kk-deploy-dismiss">Keep editing</button>' +
       "</div>";
     document.body.appendChild(lockEl);
+    var dismiss = lockEl.querySelector(".kk-deploy-dismiss");
+    if (dismiss) {
+      dismiss.addEventListener("click", function () {
+        if (typeof window.kkUnlockPublish === "function") window.kkUnlockPublish();
+        setState("unknown", "Publish check closed — refresh the live site if you need to confirm");
+      });
+    }
 
     // Block keyboard shortcuts that could save/publish while locked.
     document.addEventListener(
@@ -108,9 +117,10 @@
     ensureLock();
     if (busy) {
       var startMs = startedIso ? new Date(startedIso).getTime() : Date.now();
-      if (!lockStartedAt || Math.abs(startMs - lockStartedAt) > 5000) {
-        lockStartedAt = startMs;
-      }
+      // Keep the earliest start time so a later "Changes saved" notice cannot
+      // reset the clock and wait forever for a deploy that already began.
+      if (!lockStartedAt) lockStartedAt = startMs;
+      else lockStartedAt = Math.min(lockStartedAt, startMs);
       document.body.classList.add("kk-deploy-busy");
       lockEl.classList.add("is-on");
       tickLockClock();
@@ -130,12 +140,21 @@
 
   var publishStartedAt = 0; // set when user clicks Publish; wait for a newer Actions run
 
+  function clearPublishWait(message) {
+    publishStartedAt = 0;
+    wasBusy = false;
+    setDeployLock(false);
+    if (message) setState("fail", message);
+  }
+
   /** Lock immediately on Publish / Hide / Show — before GitHub Actions shows up. */
   window.kkLockForPublish = function () {
-    publishStartedAt = Date.now();
+    // Do not move publishStartedAt forward if we are already waiting — that
+    // made the overlay wait for a newer Actions run that never comes.
+    if (!publishStartedAt) publishStartedAt = Date.now();
     wasBusy = true;
     setState("busy", "Publishing… please wait");
-    setDeployLock(true, new Date().toISOString());
+    setDeployLock(true, new Date(publishStartedAt).toISOString());
     check();
   };
 
@@ -182,10 +201,29 @@
 
         var runCreated = new Date(run.created_at).getTime();
         var runUpdated = new Date(run.updated_at).getTime();
+        var waitedSec = publishStartedAt ? (Date.now() - publishStartedAt) / 1000 : 0;
         var waitingForNewRun =
           publishStartedAt &&
           runCreated < publishStartedAt - 3000 &&
           run.status === "completed";
+
+        // A successful deploy that finished after we clicked Publish counts,
+        // even if GitHub created the run a few seconds earlier than our click.
+        if (
+          publishStartedAt &&
+          run.status === "completed" &&
+          run.conclusion === "success" &&
+          runUpdated >= publishStartedAt - 15000
+        ) {
+          waitingForNewRun = false;
+        }
+
+        if (waitingForNewRun && waitedSec > LOCK_TIMEOUT_SEC) {
+          clearPublishWait(
+            "Publish did not start a new deploy. Check the live site, then try Publish again."
+          );
+          return;
+        }
 
         if (run.status !== "completed" || waitingForNewRun) {
           wasBusy = true;
@@ -199,6 +237,12 @@
 
         // If we just published, ignore an older completed run until this one finishes.
         if (publishStartedAt && runUpdated < publishStartedAt - 3000) {
+          if (waitedSec > LOCK_TIMEOUT_SEC) {
+            clearPublishWait(
+              "Publish did not start a new deploy. Check the live site, then try Publish again."
+            );
+            return;
+          }
           wasBusy = true;
           setDeployLock(true, new Date(publishStartedAt).toISOString());
           return setState("busy", "Publishing… please wait — editing is paused");
@@ -219,6 +263,15 @@
         setState("fail", "The last publish did not finish. Please tell your developer.");
       })
       .catch(function () {
+        if (
+          publishStartedAt &&
+          (Date.now() - publishStartedAt) / 1000 > LOCK_TIMEOUT_SEC
+        ) {
+          clearPublishWait(
+            "Could not check the deploy. Editing is unlocked — refresh the live site to confirm."
+          );
+          return;
+        }
         // Keep an existing lock if we already know a publish is running.
         if (!document.body.classList.contains("kk-deploy-busy")) {
           setState("unknown", "Live site status unavailable");
