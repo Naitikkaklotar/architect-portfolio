@@ -24,6 +24,9 @@
 .DS_Store
 *.pem
 
+# JetBrains IDE (IntelliJ/WebStorm/etc.)
+.idea/
+
 # debug
 npm-debug.log*
 yarn-debug.log*
